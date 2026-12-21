@@ -1,0 +1,797 @@
+/* =========================================================
+   Shell ERP — sidebar, topbar e áreas de conteúdo
+   Carregado DEPOIS de styles.css: sobrescreve o que precisar.
+   ========================================================= */
+
+.erp {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* ---------------- Topbar ---------------- */
+.erp-top {
+  height: 56px;
+  flex: 0 0 56px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.erp-top .topbar-brand { flex: 0 0 auto; }
+.erp-top-spacer { flex: 1; }
+
+.erp-search {
+  flex: 0 1 380px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: var(--r-md);
+  padding: 0 10px;
+  height: 34px;
+}
+.erp-search input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+}
+.erp-search input::placeholder { color: rgba(255,255,255,0.75); }
+.erp-search .erp-search-ico { color: rgba(255,255,255,0.85); flex: 0 0 auto; }
+
+.erp-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.28);
+  color: #fff;
+  border-radius: var(--r-md);
+  height: 34px;
+  padding: 0 11px 0 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.erp-user:hover { background: rgba(255,255,255,0.12); }
+.erp-user-avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; color: var(--accent);
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+}
+
+/* ---------------- Corpo: sidebar + conteúdo ---------------- */
+.erp-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+}
+
+/* A barra ocupa toda a altura da página; os itens é que ficam fixos
+   logo abaixo da topbar enquanto o conteúdo rola. */
+.erp-side {
+  flex: 0 0 214px;
+  background: var(--accent-2);
+  color: #fff;
+  align-self: stretch;
+}
+.erp-side-inner {
+  position: sticky;
+  top: 56px;
+  padding: 14px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.erp-side-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.58);
+  padding: 14px 20px 7px;
+}
+.erp-side-label:first-child { padding-top: 4px; }
+
+.erp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: rgba(255,255,255,0.88);
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 10px 18px 10px 17px;
+  transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+.erp-nav-item .erp-nav-ico { flex: 0 0 auto; opacity: 0.9; }
+.erp-nav-item:hover { background: rgba(255,255,255,0.09); color: #fff; }
+.erp-nav-item.active {
+  background: rgba(255,255,255,0.14);
+  border-left-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.erp-nav-item.active .erp-nav-ico { opacity: 1; }
+.erp-nav-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* ---------------- Conteúdo ---------------- */
+.erp-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.erp-page-head {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 26px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.erp-page-head h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.erp-page-head .erp-page-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+  max-width: 62ch;
+}
+.erp-page-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.erp-content .workspace {
+  flex: 1;
+  max-width: none;
+  width: auto;
+  padding: 20px 26px 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------------- Blocos reutilizáveis das telas novas ---------------- */
+.erp-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.erp-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 13px 15px;
+  box-shadow: var(--shadow-1);
+}
+.erp-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.erp-kpi-value {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  margin-top: 4px;
+  line-height: 1.15;
+}
+.erp-kpi-hint { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+.erp-kpi.warn .erp-kpi-value { color: var(--danger); }
+.erp-kpi.ok   .erp-kpi-value { color: var(--ok); }
+
+.erp-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.erp-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--divider);
+  flex-wrap: wrap;
+}
+.erp-panel-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+.erp-panel-head .erp-panel-sub { font-size: 12px; color: var(--text-3); }
+.erp-panel-head-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.erp-panel-body { padding: 16px; }
+
+.erp-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-2);
+}
+.erp-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  height: 32px;
+  padding: 0 9px;
+}
+.erp-field input, .erp-field select {
+  border: 0; outline: none; background: transparent;
+  font-size: 13px; min-width: 110px; color: var(--text-1);
+}
+.erp-field .erp-field-ico { color: var(--text-3); }
+
+/* ---------------- Tabelas das telas novas ---------------- */
+.erp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.erp-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.erp-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text-2);
+  vertical-align: middle;
+}
+.erp-table tbody tr:last-child td { border-bottom: 0; }
+.erp-table tbody tr:hover td { background: var(--surface-2); }
+.erp-table td.strong { color: var(--text-1); font-weight: 600; }
+.erp-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.erp-table th.num { text-align: right; }
+.erp-table-wrap { overflow-x: auto; }
+
+.erp-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+/* ---------------- Chips de status ---------------- */
+.erp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.erp-chip.neutral { background: var(--neutral-soft); color: #434d60; }
+.erp-chip.accent  { background: var(--accent-soft); color: #004b94; }
+.erp-chip.ok      { background: var(--ok-soft);     color: #006e5f; }
+.erp-chip.warn    { background: var(--warn-soft);   color: #7a5a00; }
+.erp-chip.danger  { background: var(--danger-soft); color: #6d4c00; }
+
+/* ---------------- Barra de capacidade ---------------- */
+.erp-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+  min-width: 90px;
+}
+.erp-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.erp-bar-fill.ok     { background: var(--ok); }
+.erp-bar-fill.warn   { background: var(--warn); }
+.erp-bar-fill.danger { background: var(--danger); }
+.erp-bar-row { display: flex; align-items: center; gap: 10px; }
+.erp-bar-val { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 42px; text-align: right; }
+
+/* ---------------- Avisos ---------------- */
+.erp-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--accent-soft);
+  border: 1px solid #bcd9f2;
+  color: #00406f;
+  border-radius: var(--r-md);
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.erp-note.warn { background: var(--warn-soft); border-color: #ead49a; color: #6b4e00; }
+.erp-note strong { font-weight: 650; }
+.erp-note svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* ---------------- Grade de formulário ---------------- */
+.erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+.erp-form-row { display: flex; flex-direction: column; gap: 5px; }
+.erp-form-row > .lbl {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.erp-form-row input,
+.erp-form-row select,
+.erp-form-row textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 8px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.erp-form-row input:focus,
+.erp-form-row select:focus,
+.erp-form-row textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.erp-form-row.full { grid-column: 1 / -1; }
+
+/* ---------------- Permissões (admin) ---------------- */
+.erp-perms { display: flex; flex-wrap: wrap; gap: 8px; }
+.erp-perm {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 7px 11px;
+  font-size: 12.5px;
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--text-2);
+}
+.erp-perm input { margin: 0; accent-color: var(--accent); }
+.erp-perm.on { border-color: var(--accent); background: var(--accent-soft); color: #00406f; font-weight: 600; }
+
+.erp-credential {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-sunken);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-1);
+  word-break: break-all;
+}
+
+/* ---------------- Responsivo ---------------- */
+@media (max-width: 920px) {
+  .erp-body { flex-direction: column; }
+  .erp-side { flex: 0 0 auto; width: 100%; }
+  .erp-side-inner {
+    position: static;
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .erp-side-label { display: none; }
+  .erp-nav-item {
+    width: auto;
+    white-space: nowrap;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    padding: 9px 13px;
+    border-radius: var(--r-md);
+  }
+  .erp-nav-item.active { border-left: 0; border-bottom-color: var(--accent); }
+  .erp-content .workspace { padding: 16px 14px 34px; }
+  .erp-page-head { padding: 14px 16px; }
+  .erp-search { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-nav-item { transition: none; }
+}
+
+/* =========================================================
+   Seletor de projeto (abas que trabalham sobre um projeto)
+   ========================================================= */
+.erp-proj-pick { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.erp-proj-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-3);
+}
+.erp-proj-sel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  padding: 7px 10px;
+  font-size: 13px;
+  max-width: 340px;
+  color: var(--text-1);
+}
+.erp-proj-sel:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.erp-proj-hint {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--text-3);
+}
+
+/* Atalhos do painel para as demais abas */
+.erp-atalhos {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-1);
+}
+.erp-atalhos-lbl {
+  font-size: 12px; font-weight: 650; color: var(--text-2); margin-right: 4px;
+}
+
+/* =========================================================
+   Times — Projetos e Processos × Performance e Dados
+   A cor nunca aparece sozinha: vem sempre com o nome do time.
+   ========================================================= */
+.time-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 650;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid; white-space: nowrap;
+  font-family: inherit;
+}
+button.time-chip { cursor: pointer; }
+button.time-chip:hover { filter: brightness(0.96); }
+button.time-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.time-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+
+.erp-legenda { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.erp-legenda-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-2);
+}
+
+/* =========================================================
+   Agenda do dia (Alocação de pessoal)
+   ========================================================= */
+.al-agenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 13px;
+}
+.al-card {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.al-card-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface-2);
+}
+.al-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700;
+  border: 1px solid; flex: 0 0 auto;
+}
+.al-card-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.al-card-id strong {
+  font-size: 13.5px; color: var(--text-1); font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.al-card-count {
+  margin-left: auto;
+  font-size: 15px; font-weight: 700; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.al-lista { list-style: none; margin: 0; padding: 4px 0; }
+.al-lista li {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--divider);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.al-lista li:last-child { border-bottom: 0; }
+.al-lista li.atrasada { background: var(--danger-soft); }
+.al-at-nome { font-size: 13px; font-weight: 600; color: var(--text-1); line-height: 1.35; }
+.al-ms { color: var(--warm-dark); margin-right: 5px; }
+.al-at-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--text-3);
+}
+.al-proj { color: var(--text-2); font-weight: 500; }
+.al-sep { color: var(--border-strong); }
+.al-vazio {
+  padding: 20px 13px; text-align: center;
+  font-size: 12.5px; color: var(--text-3);
+}
+
+@media (max-width: 520px) {
+  .al-agenda { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   Portfólio em cartões — cabe na largura, sem rolagem lateral
+   ========================================================= */
+.pf-panel .erp-toolbar { row-gap: 9px; }
+.pf-contagem {
+  font-size: 12px; color: var(--text-3);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.pf-corpo { padding: 4px 0 8px; }
+
+.pf-grupo { border-bottom: 1px solid var(--divider); }
+.pf-grupo:last-child { border-bottom: 0; }
+
+.pf-grupo-head {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; background: transparent; border: 0;
+  padding: 11px 16px; text-align: left;
+  color: var(--text-1);
+}
+.pf-grupo-head:hover { background: var(--surface-2); }
+.pf-grupo-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pf-caret { color: var(--text-3); transition: transform 140ms var(--ease); flex: 0 0 auto; }
+.pf-caret.aberto { transform: rotate(90deg); }
+.pf-grupo-nome { font-size: 13px; font-weight: 650; }
+.pf-grupo-qtd {
+  background: var(--accent-soft); color: #00306f;
+  font-size: 11px; font-weight: 700;
+  padding: 1px 8px; border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.pf-grupo-media { font-size: 11.5px; color: var(--text-3); }
+.pf-grupo-bar {
+  margin-left: auto; width: 110px; height: 5px; flex: 0 0 auto;
+  background: var(--bg-sunken); border-radius: 999px; overflow: hidden;
+}
+.pf-grupo-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+.pf-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 9px;
+  padding: 2px 16px 16px;
+}
+.pf-card {
+  display: flex; flex-direction: column; gap: 7px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 10px 11px;
+  transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+.pf-card:hover { border-color: var(--accent); box-shadow: var(--shadow-1); }
+.pf-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pf-card.sel {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pf-card-topo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pf-efic {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  background: var(--warm-soft); color: var(--warm-dark);
+  padding: 1px 7px; border-radius: 999px;
+}
+.pf-card-nome {
+  font-size: 12.5px; font-weight: 600; line-height: 1.32;
+  color: var(--text-1);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+.pf-card-bar { display: block; }
+.pf-card-foot { display: flex; align-items: baseline; gap: 8px; }
+.pf-card-pct {
+  font-size: 13px; font-weight: 700; color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.pf-card-sub { font-size: 10.5px; color: var(--text-3); margin-left: auto; }
+
+@media (max-width: 620px) {
+  .pf-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 2px 12px 14px; }
+  .pf-grupo-bar { display: none; }
+}
+
+/* =========================================================
+   Resumo do projeto
+   ========================================================= */
+.rs-sub {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-3);
+  margin-bottom: 9px;
+}
+.rs-etapas { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
+.rs-etapa { display: block; min-width: 4px; }
+.rs-legenda { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 9px; }
+.rs-legenda-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--text-2);
+}
+.rs-legenda-item strong { color: var(--text-1); font-variant-numeric: tabular-nums; }
+
+.rs-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+.rs-lista { list-style: none; margin: 0; padding: 0; }
+.rs-lista li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.rs-lista li:last-child { border-bottom: 0; }
+.rs-data {
+  grid-row: span 2;
+  font-size: 11.5px; font-weight: 700; color: var(--accent);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  padding-top: 1px;
+}
+.rs-item-nome { font-size: 12.5px; font-weight: 600; color: var(--text-1); line-height: 1.35; }
+.rs-item-meta {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--text-3);
+}
+.rs-vazio { font-size: 12.5px; color: var(--text-3); padding: 6px 0; }
+
+.rs-rodape {
+  display: flex; flex-wrap: wrap; gap: 18px;
+  border-top: 1px solid var(--divider);
+  padding-top: 12px;
+  font-size: 11.5px; color: var(--text-3);
+}
+.rs-rodape span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* =========================================================
+   Ficha do projeto
+   ========================================================= */
+.fi-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 18px;
+}
+.fi-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fi-lbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-3);
+}
+.fi-val { font-size: 13px; color: var(--text-1); font-weight: 550; overflow-wrap: anywhere; }
+.fi-vazio { font-size: 12.5px; color: var(--text-3); font-style: italic; margin: 0; }
+
+.fi-blocos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  border-top: 1px solid var(--divider);
+  padding-top: 16px;
+}
+.fi-bloco { display: flex; flex-direction: column; gap: 6px; }
+.fi-texto {
+  margin: 0;
+  font-size: 13px; line-height: 1.5; color: var(--text-2);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   Duplas por área (Alocação de pessoal)
+   ========================================================= */
+.al-area {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.al-area-head {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 11px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--divider);
+}
+.al-area-head h3 {
+  margin: 0; font-size: 13.5px; font-weight: 650;
+  color: var(--text-1); letter-spacing: -0.01em;
+}
+.al-area-qtd {
+  font-size: 11px; font-weight: 700;
+  background: var(--accent-soft); color: #00306f;
+  padding: 1px 8px; border-radius: 999px;
+}
+.al-area-dia { font-size: 11.5px; color: var(--text-3); margin-left: auto; }
+
+.al-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--divider);
+}
+.al-metade {
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+  display: flex; flex-direction: column;
+}
+.al-metade-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.al-tbd {
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 14px;
+  font-size: 12.5px; color: var(--text-3);
+}
+.al-outros { border-top: 1px solid var(--divider); background: var(--surface-2); }
+.al-outros-lbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-3);
+  padding: 9px 13px 0;
+}
+
+@media (max-width: 700px) {
+  .al-dupla { grid-template-columns: 1fr; }
+}

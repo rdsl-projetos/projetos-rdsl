@@ -1,0 +1,86 @@
+/* =========================================================
+   Paleta institucional — carregada DEPOIS de styles.css
+   -----------------------------------------------------
+   PRINCIPAIS (usar sempre que possível)
+     Pantone 293 C   #003DA5  azul institucional
+     Pantone 297 C   #71C5E8  azul claro
+     Pantone 295 C   #002855  navy
+     Pantone 728 C   #C6A27C  bege
+     Pantone 2015 C  #F7CEA7  pêssego
+     Pantone 4625 C  #4E2C1D  marrom
+
+   AUXILIARES (só onde o significado exige — status, times)
+     #009681 (3285 C) teal · #F0B323 (7409 C) ouro
+     #963821 (174 C)  terracota · #2CD5C4 (3255 C) turquesa
+   ========================================================= */
+
+:root {
+  /* ---- Principais ---- */
+  --brand-azul:    #003DA5;   /* 293 C  */
+  --brand-claro:   #71C5E8;   /* 297 C  */
+  --brand-navy:    #002855;   /* 295 C  */
+  --brand-bege:    #C6A27C;   /* 728 C  */
+  --brand-pessego: #F7CEA7;   /* 2015 C */
+  --brand-marrom:  #4E2C1D;   /* 4625 C */
+
+  /* ---- Neutros derivados do navy ---- */
+  --bg:            #f2f5f9;
+  --bg-elevated:   #ffffff;
+  --bg-sunken:     #e6ebf2;
+  --surface:       #ffffff;
+  --surface-2:     #f5f8fc;
+  --border:        #d4dce7;
+  --border-strong: #b4c0d0;
+  --divider:       #e3e9f1;
+
+  /* ---- Texto ---- */
+  --text:          #002855;
+  --text-1:        #002855;
+  --text-2:        #42526b;
+  --text-3:        #7a8699;
+  --text-on-accent:#ffffff;
+
+  /* ---- Accent: azul institucional ---- */
+  --accent:        #003DA5;
+  --accent-2:      #002855;
+  --accent-soft:   #e4f1fb;   /* derivado do 297 C */
+
+  /* ---- Tons quentes da marca ---- */
+  --warm:          #C6A27C;
+  --warm-soft:     #F7CEA7;
+  --warm-dark:     #4E2C1D;
+
+  /* ---- Status (auxiliares) ---- */
+  --ok:            #009681;
+  --ok-soft:       #d9f1eb;
+  --warn:          #F0B323;
+  --warn-soft:     #fdeec0;
+  --danger:        #963821;
+  --danger-soft:   #ffe3df;
+  --neutral:       #64718a;
+  --neutral-soft:  #e5e9f0;
+
+  /* ---- Times (Alocação de pessoal) ---- */
+  --time-projetos:      #003DA5;
+  --time-projetos-soft: #e4f1fb;
+  --time-projetos-txt:  #00306f;
+  --time-dados:         #009681;
+  --time-dados-soft:    #d9f1eb;
+  --time-dados-txt:     #00584c;
+}
+
+/* A topbar passa a ser navy, igual à barra lateral. */
+.erp-top {
+  background: var(--brand-navy);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+.erp-side {
+  background: var(--brand-navy);
+  border-right: 1px solid rgba(255,255,255,0.07);
+}
+/* Sobre o navy, o indicador do item ativo usa o azul claro da marca,
+   que destaca muito mais do que o azul institucional. */
+.erp-nav-item.active { border-left-color: var(--brand-claro); }
+@media (max-width: 920px) {
+  .erp-nav-item.active { border-bottom-color: var(--brand-claro); }
+}
