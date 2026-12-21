@@ -78,6 +78,7 @@ function TopbarBrand() {
   return (
     <div className="topbar-brand">
       <img className="brand-logo" src={logo} alt="Rede D'Or São Luiz" />
+      <span className="brand-title">Cockpit GPN</span>
     </div>
   );
 }

@@ -69,14 +69,14 @@
   --time-dados-txt:     #00584c;
 }
 
-/* A topbar passa a ser navy, igual à barra lateral. */
+/* Topbar e barra lateral no azul institucional (Pantone 293 C). */
 .erp-top {
-  background: var(--brand-navy);
-  border-bottom: 1px solid rgba(255,255,255,0.10);
+  background: var(--brand-azul);
+  border-bottom: 1px solid rgba(255,255,255,0.14);
 }
 .erp-side {
-  background: var(--brand-navy);
-  border-right: 1px solid rgba(255,255,255,0.07);
+  background: var(--brand-azul);
+  border-right: 1px solid rgba(255,255,255,0.10);
 }
 /* Sobre o navy, o indicador do item ativo usa o azul claro da marca,
    que destaca muito mais do que o azul institucional. */
