@@ -795,3 +795,266 @@ button.time-chip:focus-visible { outline: 2px solid var(--accent); outline-offse
 @media (max-width: 700px) {
   .al-dupla { grid-template-columns: 1fr; }
 }
+
+/* =========================================================
+   Portfólio em lista (dentro de cada área)
+   ========================================================= */
+.pf-lista { padding: 2px 16px 14px; display: flex; flex-direction: column; gap: 3px; }
+
+.pf-linha {
+  display: flex; align-items: stretch; gap: 6px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.pf-linha:hover { border-color: var(--accent); }
+.pf-linha.sel {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pf-linha-main {
+  flex: 1; min-width: 0;
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) 150px 48px;
+  align-items: center;
+  gap: 12px;
+  background: transparent; border: 0;
+  padding: 9px 12px;
+  text-align: left;
+}
+.pf-linha-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.pf-linha-status { display: flex; }
+.pf-linha-nome {
+  font-size: 13px; font-weight: 600; color: var(--text-1);
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pf-linha-bar { display: block; }
+.pf-linha-pct {
+  font-size: 12.5px; font-weight: 700; color: var(--text-1);
+  font-variant-numeric: tabular-nums; text-align: right;
+}
+.pf-abrir {
+  align-self: center;
+  margin-right: 9px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 860px) {
+  .pf-linha-main { grid-template-columns: 110px minmax(0, 1fr) 46px; }
+  .pf-linha-bar { display: none; }
+}
+@media (max-width: 560px) {
+  .pf-lista { padding: 2px 12px 12px; }
+  .pf-linha-main { grid-template-columns: minmax(0, 1fr) 46px; gap: 8px; }
+  .pf-linha-status { display: none; }
+}
+
+/* =========================================================
+   Campos longos, logo abaixo da descrição do projeto
+   ========================================================= */
+.detail-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--divider);
+}
+.detail-textos .meta-texto { display: flex; flex-direction: column; gap: 3px; }
+/* A descrição é o primeiro campo do bloco e segue o mesmo padrão dos
+   demais, mas continua editável no próprio cartão. */
+.detail-textos .desc { margin: 0; }
+.detail-textos .lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.detail-textos .val-texto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 72ch;
+}
+.detail-textos .val-texto.vazio {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+/* Pessoa na tabela de duplas */
+.al-pessoa { display: inline-flex; align-items: center; gap: 7px; color: var(--text-1); font-weight: 550; }
+
+/* =========================================================
+   Agenda das duplas — grade de dias do mês
+   ========================================================= */
+.ag-mes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ag-mes-nome { font-size: 14px; color: var(--text-1); min-width: 148px; }
+.ag-mes-input {
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 6px 8px; font-size: 12.5px; background: var(--surface); color: var(--text-1);
+}
+.ag-amostra {
+  width: 13px; height: 13px; border-radius: 3px; display: inline-block;
+  border: 1px solid var(--border);
+}
+.ag-amostra.ocupado { background: var(--accent); border-color: var(--accent); }
+.ag-amostra.livre   { background: var(--surface); }
+.ag-amostra.fds     { background: var(--bg-sunken); }
+
+.ag-rolagem { overflow-x: auto; }
+.ag-grade { display: grid; min-width: 880px; align-items: stretch; }
+
+/* Cabeçalhos */
+.ag-topo {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--divider);
+}
+.ag-semana {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--text-3); text-align: center;
+  padding: 6px 2px;
+  border-left: 1px solid var(--divider);
+}
+.ag-canto {
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  position: sticky; left: 0; z-index: 4;
+  display: flex; align-items: center; padding: 0 12px;
+}
+.ag-canto-lbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--text-3);
+}
+.ag-dias-head { border-bottom: 1px solid var(--border); }
+.ag-dia-head {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 5px 0 6px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--divider);
+  position: sticky; top: 24px; z-index: 2;
+}
+.ag-dia-head.fds { background: var(--bg-sunken); }
+.ag-dia-head.hoje { box-shadow: inset 0 -2px 0 var(--accent); }
+.ag-dia-num {
+  font-size: 11.5px; font-weight: 700; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.ag-dia-head.hoje .ag-dia-num { color: var(--accent); }
+.ag-dia-sem { font-size: 8.5px; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.04em; }
+
+/* Faixa da área */
+.ag-area-lbl {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  position: sticky; left: 0; z-index: 2;
+}
+.ag-area-nome {
+  font-size: 12px; font-weight: 700; color: var(--text-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ag-area-qtd {
+  margin-left: auto;
+  font-size: 10px; font-weight: 700;
+  background: var(--neutral-soft); color: #434d60;
+  padding: 0 6px; border-radius: 999px;
+}
+.ag-area-faixa {
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  border-left: 1px solid var(--divider);
+}
+.ag-area-faixa.fds { background: var(--bg-sunken); }
+
+/* Linha da pessoa */
+.ag-pessoa-lbl {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 10px 7px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
+  border-right: 1px solid var(--border);
+  text-align: left;
+  position: sticky; left: 0; z-index: 2;
+}
+.ag-pessoa-lbl:hover:not(:disabled) { background: var(--surface-2); }
+.ag-pessoa-lbl:disabled { color: var(--text-3); cursor: default; }
+.ag-pessoa-nome {
+  font-size: 12.5px; font-weight: 600; color: var(--text-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ag-pessoa-lbl:disabled .ag-pessoa-nome { color: var(--text-3); font-weight: 500; }
+.ag-caret { color: var(--text-3); transition: transform 140ms var(--ease); flex: 0 0 auto; }
+.ag-caret.aberta { transform: rotate(90deg); }
+.ag-ocup {
+  margin-left: auto;
+  font-size: 10.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  background: var(--neutral-soft);
+  padding: 1px 6px; border-radius: 999px;
+}
+.ag-ocup.ocioso { background: var(--warn-soft); color: #7a5a00; }
+
+/* Células do dia */
+.ag-cel {
+  border-top: 1px solid var(--divider);
+  border-left: 1px solid var(--divider);
+  min-height: 28px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ag-cel.livre  { background: var(--surface); }
+.ag-cel.vazia  { background: var(--surface); }
+.ag-cel.fds.livre, .ag-cel.fds.vazia { background: var(--bg-sunken); }
+.ag-cel.hoje { box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
+.ag-cel-n { font-size: 9.5px; font-weight: 700; }
+
+/* Nível inferior: atividades */
+.ag-at-lbl {
+  padding: 5px 10px 5px 36px;
+  font-size: 11.5px; color: var(--text-2);
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
+  border-right: 1px solid var(--border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  position: sticky; left: 0; z-index: 2;
+}
+.ag-at-lbl.vazio { color: var(--text-3); font-style: italic; }
+.ag-at-vazio { border-top: 1px solid var(--divider); background: var(--surface); }
+.ag-at-barra {
+  border: 0; border-top: 1px solid var(--divider);
+  margin: 2px 1px; border-radius: 3px;
+  min-height: 20px;
+  display: flex; align-items: center;
+  padding: 0 6px; overflow: hidden;
+  font-size: 10.5px; font-weight: 600;
+}
+.ag-at-barra:hover { filter: brightness(1.08); }
+.ag-at-barra:focus-visible { outline: 2px solid var(--text-1); outline-offset: 1px; }
+.ag-at-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-caret { transition: none; }
+}
+
+/* Feriados na agenda — nacionais, do estado e da capital (RJ e SP) */
+.ag-amostra.feriado { background: #F7CEA7; border-color: #e0b183; }
+.ag-dia-head.feriado { background: #F7CEA7; box-shadow: inset 0 3px 0 #C6A27C; }
+.ag-dia-head.feriado .ag-dia-num { color: #4E2C1D; }
+.ag-dia-head.feriado .ag-dia-sem { color: #6b4526; font-weight: 700; }
+.ag-area-faixa.feriado { background: #F7CEA7; }
+.ag-cel.feriado.livre, .ag-cel.feriado.vazia { background: #FBE6D1; }

@@ -5,12 +5,12 @@
 
 const { useState: useStateA, useEffect: useEffectA, useMemo: useMemoA, useCallback: useCallbackA } = React;
 
-// Trava de acesso: com GATE_BANCO = true o sistema só aparece para quem
-// tem a URL e a anon key do banco da equipe. Enquanto o login por usuário
-// não existir, é esta tela que protege os dados.
-// Para prototipar sem conectar, troque para false: o board abre direto,
-// com o que estiver no navegador ou com os projetos de exemplo.
-const GATE_BANCO = true;
+// Trava de acesso: por padrão o sistema só aparece para quem tem a URL e
+// a anon key do banco da equipe. Enquanto o login por usuário não existir,
+// é esta tela que protege os dados.
+// O arquivo dev-local.js, que existe só no ambiente de prototipagem e não
+// vai para o GitHub, desliga a trava definindo window.DEV_SEM_TRAVA.
+const GATE_BANCO = !window.DEV_SEM_TRAVA;
 
 // -------------------------------------------------------------
 //  Módulos do sistema — a ordem aqui é a ordem da sidebar.
@@ -23,11 +23,11 @@ const MODULOS = [
   { id: "alocacao",    grupo: "Gestão",        label: "Alocação de pessoal",   icon: "users",
     titulo: "Alocação de pessoal",
     sub: "O que cada pessoa está tocando no dia, por time, e o cronograma de atividades dos projetos." },
-  { id: "gut",         grupo: "Gestão",        label: "Matriz GUT",            icon: "target",
+  { id: "gut",         grupo: "Ferramentas de Gestão", label: "Matriz GUT",      icon: "target",
     titulo: "Matriz GUT",
     sub: "Priorização por Gravidade, Urgência e Tendência, com ranking consolidado do portfólio." },
-  { id: "viabilidade", grupo: "Gestão",        label: "Viabilidade econômica", icon: "calc",
-    titulo: "Viabilidade econômica e financeira",
+  { id: "viabilidade", grupo: "Ferramentas de Gestão", label: "Calculadora de projetos", icon: "calc",
+    titulo: "Calculadora de projetos",
     sub: "Calculadora de retorno: ganho estimado, custo da iniciativa e tempo de retorno." },
   { id: "chamados",    grupo: "Operação",      label: "Chamados",              icon: "ticket",
     titulo: "Chamados com a TI",
@@ -465,12 +465,10 @@ function App() {
             {modulo === "alocacao" && (
               <AlocacaoPage
                 projects={projects}
-                selectedId={selected?.id}
-                onSelect={setSelectedId}
-                onUpdateProject={updateProject}
-                onAddActivity={(type) => setEditingActivity({ activity: { type: type || "task" } })}
-                onEditActivity={(activity) => setEditingActivity({ activity })}
-                onCommentActivity={(activity) => setDrawer({ kind: "activity-comments", activityId: activity.id })}
+                onEditActivity={(activity) => {
+                  setSelectedId(activity.projetoId || selected?.id);
+                  setEditingActivity({ activity });
+                }}
               />
             )}
 
@@ -509,23 +507,21 @@ function App() {
                   projects={projects}
                   selectedId={selected?.id}
                   onSelect={setSelectedId}
+                  onOpen={(p) => { setSelectedId(p.id); setEditingProject(p); }}
                   filters={filters}
                   setFilters={setFilters}
                 />
 
                 {selected && (
-                  <>
-                    <div className="panel" style={{padding: 0}}>
-                      <DetailHeader
-                        project={selected}
-                        onEdit={() => setEditingProject(selected)}
-                        onUpdate={updateProject}
-                        onOpenDrawer={(tab) => setDrawer({ kind: tab === "history" ? "project-history" : "project-comments" })}
-                        onExportPDF={handleExportPDF}
-                      />
-                    </div>
-                    <FichaProjeto project={selected} onEdit={() => setEditingProject(selected)} />
-                  </>
+                  <div className="panel" style={{padding: 0}}>
+                    <DetailHeader
+                      project={selected}
+                      onEdit={() => setEditingProject(selected)}
+                      onUpdate={updateProject}
+                      onOpenDrawer={(tab) => setDrawer({ kind: tab === "history" ? "project-history" : "project-comments" })}
+                      onExportPDF={handleExportPDF}
+                    />
+                  </div>
                 )}
 
                 {!selected && (

@@ -82,4 +82,80 @@ function timeDaPessoa(nome) {
   return achou ? TIME_POR_PESSOA[achou] : null;
 }
 
-Object.assign(window, { TIMES, TIMES_LISTA, TimeChip, ProjetoSeletor, SemProjeto, DUPLAS_AREA, timeDaPessoa });
+// Uma cor por área, tirada da paleta institucional e das auxiliares.
+// "escura" marca os tons que pedem texto branco por cima.
+const CORES_AREA = {
+  "Contabilidade RDSL":             { cor: "#003DA5", escura: true  },
+  "Contabilidade SAS":              { cor: "#71C5E8", escura: false },
+  "Fiscal e Tributário":            { cor: "#009681", escura: true  },
+  "Planejamento Curto Prazo":       { cor: "#F0B323", escura: false },
+  "Planejamento Longo Prazo":       { cor: "#B47E00", escura: true  },
+  "Serviços Médicos":               { cor: "#00B74F", escura: true  },
+  "Gestão de Processos de Negócio": { cor: "#002855", escura: true  },
+  "Controladoria":                  { cor: "#2CD5C4", escura: false },
+  "Contabilidade Oncologia":        { cor: "#963821", escura: true  },
+  "Jurídico":                       { cor: "#753BBD", escura: true  },
+  "Recursos Humanos":               { cor: "#FF8200", escura: true  },
+  "Financeiro e Tesouraria":        { cor: "#C6A27C", escura: false },
+};
+function corDaArea(area) {
+  return CORES_AREA[area] || { cor: "var(--neutral)", escura: true };
+}
+
+// =============================================================
+//  Feriados — nacionais, do estado e da capital de RJ e SP.
+//  As datas móveis saem da Páscoa (algoritmo de Meeus/Gauss).
+//  Base legal: Lei 662/1949 e 10.607/2002 (nacionais), Lei
+//  6.802/1980 (Aparecida), Lei 14.759/2023 (Consciência Negra),
+//  Lei estadual RJ 5.198/2008 (São Jorge).
+// =============================================================
+function pascoaDe(ano) {
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31);
+  const dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(ano, mes - 1, dia);
+}
+
+function feriadosDoAno(ano) {
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const desloca = (base, dias) => { const d = new Date(base); d.setDate(d.getDate() + dias); return d; };
+  const pascoa = pascoaDe(ano);
+  const mapa = {};
+  const por = (data, nome, tipo, onde) => { mapa[typeof data === "string" ? `${ano}-${data}` : iso(data)] = { nome, tipo, onde }; };
+
+  // Nacionais de data fixa
+  por("01-01", "Confraternização Universal", "nacional", "Brasil");
+  por("04-21", "Tiradentes", "nacional", "Brasil");
+  por("05-01", "Dia do Trabalho", "nacional", "Brasil");
+  por("09-07", "Independência do Brasil", "nacional", "Brasil");
+  por("10-12", "Nossa Senhora Aparecida", "nacional", "Brasil");
+  por("11-02", "Finados", "nacional", "Brasil");
+  por("11-15", "Proclamação da República", "nacional", "Brasil");
+  por("11-20", "Zumbi e Consciência Negra", "nacional", "Brasil");
+  por("12-25", "Natal", "nacional", "Brasil");
+
+  // Nacionais que dependem da Páscoa
+  por(desloca(pascoa, -2),  "Sexta-feira Santa", "nacional", "Brasil");
+  por(desloca(pascoa, -48), "Carnaval", "facultativo", "Brasil");
+  por(desloca(pascoa, -47), "Carnaval", "facultativo", "Brasil");
+  por(desloca(pascoa, -46), "Quarta-feira de Cinzas", "facultativo", "Brasil");
+  por(desloca(pascoa,  60), "Corpus Christi", "facultativo", "Brasil");
+
+  // Rio de Janeiro
+  por("01-20", "São Sebastião", "local", "cidade do Rio de Janeiro");
+  por("03-01", "Aniversário do Rio de Janeiro", "local", "cidade do Rio de Janeiro");
+  por("04-23", "São Jorge", "local", "estado do Rio de Janeiro");
+
+  // São Paulo
+  por("01-25", "Aniversário de São Paulo", "local", "cidade de São Paulo");
+  por("07-09", "Revolução Constitucionalista", "local", "estado de São Paulo");
+
+  return mapa;
+}
+
+Object.assign(window, { TIMES, TIMES_LISTA, TimeChip, ProjetoSeletor, SemProjeto, DUPLAS_AREA, timeDaPessoa, CORES_AREA, corDaArea, feriadosDoAno });

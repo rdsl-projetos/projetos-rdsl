@@ -6,7 +6,7 @@
 
 const { useState: useStatePF, useMemo: useMemoPF } = React;
 
-function PortfolioGrid({ projects, selectedId, onSelect, filters, setFilters }) {
+function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFilters }) {
   // Guarda o que está ABERTO. Começa vazio: todas as áreas fechadas.
   const [abertos, setAbertos] = useStatePF({});   // { area: true }
 
@@ -114,27 +114,28 @@ function PortfolioGrid({ projects, selectedId, onSelect, filters, setFilters }) 
               </button>
 
               {aberto && (
-                <div className="pf-cards">
+                <div className="pf-lista">
                   {g.itens.map(({ projeto: p, avanco, status }) => (
-                    <button key={p.id} type="button"
-                            className={"pf-card" + (p.id === selectedId ? " sel" : "")}
-                            aria-current={p.id === selectedId ? "true" : undefined}
-                            onClick={() => onSelect(p.id)}>
-                      <span className="pf-card-topo">
-                        <StatusPill status={status} />
-                        {p.eficiencia && <span className="pf-efic">Eficiência</span>}
-                      </span>
-                      <span className="pf-card-nome">{p.name}</span>
-                      <span className="pf-card-bar">
-                        <ProgressBar value={avanco} status={status} height={5} />
-                      </span>
-                      <span className="pf-card-foot">
-                        <span className="pf-card-pct">{avanco}%</span>
-                        <span className="pf-card-sub">
-                          {(p.activities || []).length} ativ · {(p.documents || []).length} docs
+                    <div key={p.id} className={"pf-linha" + (p.id === selectedId ? " sel" : "")}>
+                      <button type="button" className="pf-linha-main"
+                              aria-current={p.id === selectedId ? "true" : undefined}
+                              onClick={() => onSelect(p.id)}>
+                        <span className="pf-linha-status"><StatusPill status={status} /></span>
+                        <span className="pf-linha-nome">
+                          {p.name}
+                          {p.eficiencia && <span className="pf-efic">Eficiência</span>}
                         </span>
-                      </span>
-                    </button>
+                        <span className="pf-linha-bar">
+                          <ProgressBar value={avanco} status={status} height={5} />
+                        </span>
+                        <span className="pf-linha-pct">{avanco}%</span>
+                      </button>
+                      <button type="button" className="btn pf-abrir"
+                              onClick={() => onOpen(p)}
+                              aria-label={"Abrir " + p.name}>
+                        <I.edit size={13} /> Abrir
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}

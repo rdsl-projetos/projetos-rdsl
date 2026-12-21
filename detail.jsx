@@ -62,9 +62,32 @@ function DetailHeader({ project, onEdit, onUpdate, onOpenDrawer, onExportPDF }) 
           <InlineEditable value={project.name} placeholder="Nome do projeto"
             onChange={(v) => onUpdate({ ...project, name: v || project.name })} />
         </h2>
-        <div className="desc">
-          <InlineEditable value={project.description} placeholder="Adicione uma descrição…" multiline
-            onChange={(v) => onUpdate({ ...project, description: v })} />
+        <div className="detail-textos">
+          <div className="meta-texto">
+            <span className="lbl">Descrição</span>
+            <div className="desc">
+              <InlineEditable value={project.description} placeholder="Adicione uma descrição…" multiline
+                onChange={(v) => onUpdate({ ...project, description: v })} />
+            </div>
+          </div>
+          <div className="meta-texto">
+            <span className="lbl">Resultado esperado</span>
+            <p className={"val-texto" + (project.expectedResult ? "" : " vazio")}>
+              {project.expectedResult || "não informado"}
+            </p>
+          </div>
+          <div className="meta-texto">
+            <span className="lbl">O que fazer</span>
+            <p className={"val-texto" + (project.whatToDo ? "" : " vazio")}>
+              {project.whatToDo || "não informado"}
+            </p>
+          </div>
+          <div className="meta-texto">
+            <span className="lbl">Como fazer (descritivo técnico)</span>
+            <p className={"val-texto" + (project.howToDo ? "" : " vazio")}>
+              {project.howToDo || "não informado"}
+            </p>
+          </div>
         </div>
         <div className="detail-actions">
           <button className="btn" onClick={onEdit}><I.edit /> Editar campos do projeto</button>
@@ -112,6 +135,47 @@ function DetailHeader({ project, onEdit, onUpdate, onOpenDrawer, onExportPDF }) 
           <span className="lbl">Data de Fim</span>
           <span className="val"><I.calendar /> {fmtDateLong(project.endDate)}</span>
         </div>
+
+        {/* ----- Caracterização da demanda ----- */}
+        <div className="meta-field">
+          <span className="lbl">Prioridade</span>
+          <span className="val">
+            {project.priority
+              ? <span className={"erp-chip " + ({ "Crítica": "danger", "Alta": "warn", "Média": "accent", "Baixa": "neutral" }[project.priority] || "neutral")}>
+                  {project.priority}
+                </span>
+              : "—"}
+          </span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Trimestre de entrega</span>
+          <span className="val">{project.deliveryQuarter || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Complexidade</span>
+          <span className="val">{project.complexity || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Tipo de solução</span>
+          <span className="val">{project.solutionType || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Ferramenta</span>
+          <span className="val">{project.tool || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Dependência de TI</span>
+          <span className="val">{project.itDependency || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">HCs envolvidos no processo</span>
+          <span className="val">{project.headcount || "—"}</span>
+        </div>
+        <div className="meta-field">
+          <span className="lbl">Tempo mensal despendido</span>
+          <span className="val">{project.monthlyTime || "—"}</span>
+        </div>
+
       </div>
 
       <div className="detail-progress-block">

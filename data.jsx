@@ -1353,6 +1353,10 @@ const SAMPLE_PROJECTS = [
   }
 ];
 
+// O ambiente de prototipagem (dev-local.js) pode acrescentar um projeto
+// de demonstração à lista de exemplo. Em produção isso nunca acontece.
+if (window.PROJETO_DEMO) SAMPLE_PROJECTS.unshift(window.PROJETO_DEMO);
+
 Object.assign(window, {
   AREAS, STATUS, STATUS_BY_ID, ACTIVITY_STATUS, ACTIVITY_STATUS_BY_ID,
   initials, fmtDate, fmtDateLong, daysBetween, newId, parseLocalDate,
