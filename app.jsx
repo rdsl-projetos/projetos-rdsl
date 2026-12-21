@@ -5,11 +5,12 @@
 
 const { useState: useStateA, useEffect: useEffectA, useMemo: useMemoA, useCallback: useCallbackA } = React;
 
-// Prototipagem: com GATE_BANCO = false o board abre direto, sem exigir
-// conexão com o banco. Nesse modo os dados vêm do navegador (localStorage)
-// e, se não houver nada salvo, dos projetos de exemplo (SAMPLE_PROJECTS).
-// Para voltar a exigir a conexão com a equipe, troque para true.
-const GATE_BANCO = false;
+// Trava de acesso: com GATE_BANCO = true o sistema só aparece para quem
+// tem a URL e a anon key do banco da equipe. Enquanto o login por usuário
+// não existir, é esta tela que protege os dados.
+// Para prototipar sem conectar, troque para false: o board abre direto,
+// com o que estiver no navegador ou com os projetos de exemplo.
+const GATE_BANCO = true;
 
 // -------------------------------------------------------------
 //  Módulos do sistema — a ordem aqui é a ordem da sidebar.
