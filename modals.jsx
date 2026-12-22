@@ -59,7 +59,42 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
     documents: project.documents || [],
   }));
 
-  const set = (k, v) => setDraft(prev => ({ ...prev, [k]: v }));
+  // ---------------------------------------------------------
+  //  Autosave: projeto que já existe grava sozinho. Campo de
+  //  texto grava ao perder o foco; lista e caixa de marcar
+  //  gravam na hora; sair do modal grava o que faltou. Projeto
+  //  novo continua exigindo "Salvar" — não dá para criar um
+  //  registro pela metade só porque o cursor passou por ali.
+  // ---------------------------------------------------------
+  const draftRef = useRefM(draft);
+  const salvoRef = useRefM(null);
+  const encerrado = useRefM(false);
+  const [marca, setMarca] = useStateM(null);
+  const [pulso, setPulso] = useStateM(0);
+
+  useEffectM(() => { draftRef.current = draft; }, [draft]);
+  useEffectM(() => { salvoRef.current = JSON.stringify(draftRef.current); }, []);
+
+  const comitar = React.useCallback(() => {
+    if (isNew || encerrado.current) return;
+    const agora = JSON.stringify(draftRef.current);
+    if (salvoRef.current === null || agora === salvoRef.current) return;
+    salvoRef.current = agora;
+    onSave(draftRef.current, { manter: true });
+    setMarca(new Date());
+  }, [isNew, onSave]);
+
+  const comitarRef = useRefM(comitar);
+  useEffectM(() => { comitarRef.current = comitar; });
+  useEffectM(() => () => comitarRef.current(), []);
+  useEffectM(() => { if (pulso) comitar(); }, [pulso]);
+
+  const set = (k, v, imediato) => {
+    setDraft(prev => ({ ...prev, [k]: v }));
+    if (imediato) setPulso(n => n + 1);
+  };
+
+  const hora = marca && marca.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
   return (
     <Modal
@@ -68,17 +103,28 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
       footer={
         <>
           {!isNew && (
-            <button className="btn danger" onClick={() => {
-              if (confirm(`Excluir o projeto "${draft.name}"? Esta ação não pode ser desfeita.`)) {
-                onDelete?.(draft.id);
-              }
-            }}><I.trash /> Excluir</button>
+            <BotaoSegurar onConfirm={() => { encerrado.current = true; onDelete?.(draft.id); }}
+                          title="Segure para excluir o projeto. Não dá para desfazer.">
+              <I.trash /> Segure para excluir
+            </BotaoSegurar>
           )}
           <div style={{flex:1}} />
-          <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn primary" onClick={() => onSave(draft)}><I.check /> Salvar</button>
+          {isNew ? (
+            <>
+              <button className="btn" onClick={onClose}>Cancelar</button>
+              <button className="btn primary" onClick={() => onSave(draft)}><I.check /> Salvar</button>
+            </>
+          ) : (
+            <>
+              <span className="auto-marca" aria-live="polite">
+                {hora ? <><I.check size={12} /> Salvo às {hora}</> : "Grava sozinho"}
+              </span>
+              <button className="btn primary" onClick={onClose}>Fechar</button>
+            </>
+          )}
         </>
       }>
+      <div onBlur={comitar}>
       <div className="form-row">
         <span className="lbl">Nome do projeto</span>
         <input type="text" value={draft.name} onChange={(e) => set("name", e.target.value)} placeholder="Ex.: Implantação do novo painel de…" />
@@ -90,7 +136,7 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
       <div className="form-grid-2">
         <div className="form-row">
           <span className="lbl">Área demandante</span>
-          <select value={draft.area} onChange={(e) => set("area", e.target.value)}>
+          <select value={draft.area} onChange={(e) => set("area", e.target.value, true)}>
             <option value="">— selecione a área —</option>
             {!AREAS.includes(draft.area) && draft.area ? <option value={draft.area}>{draft.area}</option> : null}
             {AREAS.map(a => <option key={a}>{a}</option>)}
@@ -110,13 +156,13 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
         </div>
         <div className="form-row">
           <span className="lbl">Status</span>
-          <select value={draft.status} onChange={(e) => set("status", e.target.value)}>
+          <select value={draft.status} onChange={(e) => set("status", e.target.value, true)}>
             {STATUS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </div>
         <div className="form-row">
           <span className="lbl">Classificação</span>
-          <select value={draft.classification} onChange={(e) => set("classification", e.target.value)}>
+          <select value={draft.classification} onChange={(e) => set("classification", e.target.value, true)}>
             <option value="Projeto">Projeto</option>
             <option value="Painel">Painel</option>
           </select>
@@ -138,7 +184,7 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
       <div className="form-grid-2">
         <div className="form-row">
           <span className="lbl">Prioridade</span>
-          <select value={draft.priority} onChange={(e) => set("priority", e.target.value)}>
+          <select value={draft.priority} onChange={(e) => set("priority", e.target.value, true)}>
             {["Crítica", "Alta", "Média", "Baixa"].map(p => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
@@ -177,7 +223,7 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
         </div>
         <div className="form-row">
           <span className="lbl">Complexidade</span>
-          <select value={draft.complexity} onChange={(e) => set("complexity", e.target.value)}>
+          <select value={draft.complexity} onChange={(e) => set("complexity", e.target.value, true)}>
             <option value="">— selecione —</option>
             {["Baixa", "Média", "Alta"].map(c => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -201,7 +247,7 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
 
       <div className="form-row">
         <label className="check-inline">
-          <input type="checkbox" checked={!!draft.eficiencia} onChange={(e) => set("eficiencia", e.target.checked)} />
+          <input type="checkbox" checked={!!draft.eficiencia} onChange={(e) => set("eficiencia", e.target.checked, true)} />
           <span>Matriculado no programa Eficiência</span>
         </label>
       </div>
@@ -210,6 +256,7 @@ function ProjectEditor({ project, onSave, onClose, onDelete }) {
         <input type="range" min="0" max="100" step="5" value={draft.progress}
                onChange={(e) => set("progress", parseInt(e.target.value, 10))}
                style={{width:"100%"}} />
+      </div>
       </div>
     </Modal>
   );
@@ -245,9 +292,10 @@ function ActivityEditor({ project, activity, onSave, onClose, onDelete }) {
       onClose={onClose}
       footer={<>
         {!isNew && onDelete && (
-          <button className="btn danger" onClick={() => {
-            if (confirm(`Excluir a atividade "${draft.name}"?`)) onDelete(draft.id);
-          }}><I.trash /> Excluir</button>
+          <BotaoSegurar onConfirm={() => onDelete(draft.id)}
+                        title="Segure para excluir a atividade">
+            <I.trash /> Segure para excluir
+          </BotaoSegurar>
         )}
         <div style={{flex:1}} />
         <button className="btn" onClick={onClose}>Cancelar</button>

@@ -73,7 +73,7 @@ function UsuarioModal({ usuario, onSave, onClose, onDelete }) {
   return (
     <Modal title={novo ? "Novo usuário" : "Editar usuário"} onClose={onClose} wide
       footer={<>
-        {!novo && <button className="btn danger" onClick={() => onDelete(form.id)}><I.trash /> Excluir</button>}
+        {!novo && <BotaoSegurar onConfirm={() => onDelete(form.id)} title="Segure para excluir o usuário"><I.trash /> Segure para excluir</BotaoSegurar>}
         <div style={{flex:1}} />
         <button className="btn" onClick={onClose}>Cancelar</button>
         <button className="btn primary" disabled={!form.nome.trim() || !loginValido}

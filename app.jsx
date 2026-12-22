@@ -17,6 +17,14 @@ const GATE_BANCO = !window.DEV_SEM_TRAVA;
 //  "grupo" só serve para separar visualmente no menu.
 // -------------------------------------------------------------
 const MODULOS = [
+  { id: "dashboard",   grupo: "Dashboard",     label: "Visão geral",           icon: "target",
+    titulo: "Visão geral",
+    sub: "O que o portfólio está dizendo: situação, avanço, prazos e carga.",
+    ajuda: {
+      oque: "Leitura do board inteiro em uma tela: quantos projetos estão em curso, como estão distribuídos por situação, quanto cada área avançou, o que vence em cada trimestre e quanto do mês cada pessoa já tem comprometido.",
+      serve: "Começar a semana sabendo onde olhar, e levar para a reunião um retrato que não depende de ninguém montar planilha antes.",
+      dica: "O quadro \"Onde olhar primeiro\" cruza avanço baixo com prazo curto. É a lista que costuma virar a pauta.",
+    } },
   { id: "portfolio",   grupo: "Gestão",        label: "Portfólio de projetos", icon: "table",
     titulo: "Portfólio de projetos",
     sub: "Todos os projetos da área, com responsáveis, avanço e situação geral." },
@@ -25,16 +33,29 @@ const MODULOS = [
     sub: "O que cada pessoa está tocando no dia, por time, e o cronograma de atividades dos projetos." },
   { id: "gut",         grupo: "Ferramentas de Gestão", label: "Matriz GUT",      icon: "target",
     titulo: "Matriz GUT",
-    sub: "Priorização por Gravidade, Urgência e Tendência, com ranking consolidado do portfólio." },
+    sub: "Priorização por Gravidade, Urgência e Tendência, com ranking consolidado do portfólio.",
+    ajuda: {
+      oque: "Método de priorização que dá nota de 1 a 5 para três perguntas sobre cada demanda: o quanto dói hoje (Gravidade), o quanto corre (Urgência) e o quanto piora se ficar parada (Tendência). A nota final é o produto das três, de 1 a 125.",
+      serve: "Comparar pedidos que chegam de áreas diferentes sem decidir por quem reclamou mais alto. A fila passa a ter um critério que dá para mostrar numa reunião.",
+      dica: "Pontue junto com quem pediu. A discussão sobre a nota costuma render mais que a nota em si.",
+    } },
   { id: "viabilidade", grupo: "Ferramentas de Gestão", label: "Calculadora de projetos", icon: "calc",
     titulo: "Calculadora de projetos",
-    sub: "Calculadora de retorno: ganho estimado, custo da iniciativa e tempo de retorno." },
+    sub: "Calculadora de retorno: ganho estimado, custo da iniciativa e tempo de retorno.",
+    ajuda: {
+      oque: "Coloca lado a lado o ganho que a iniciativa promete e o custo de executá-la, e mostra em quanto tempo ela se paga.",
+      serve: "Sustentar a fila de projetos com número em vez de impressão, e descartar cedo a iniciativa que custa mais do que resolve.",
+      dica: "Ganho também é hora de trabalho devolvida, multa evitada ou retrabalho que deixa de existir — desde que você consiga explicar a conta de onde saiu.",
+    } },
   { id: "chamados",    grupo: "Operação",      label: "Chamados",              icon: "ticket",
     titulo: "Chamados com a TI",
     sub: "Solicitações abertas junto à TI da Rede D'Or — Protheus e HIS — a partir dos projetos." },
   { id: "documentos",  grupo: "Operação",      label: "Documentos",            icon: "folder",
     titulo: "Documentos",
     sub: "Repositório geral: documentos da área e os vinculados a cada projeto." },
+  { id: "banco",       grupo: "Administração", label: "Banco de dados",       icon: "database",
+    titulo: "Banco de dados",
+    sub: "Onde os dados ficam guardados: Supabase ou Oracle." },
   { id: "admin",       grupo: "Administração", label: "Usuários e acessos",    icon: "shield",
     titulo: "Usuários e acessos",
     sub: "Cadastro de pessoas que usam o sistema, perfis e permissão por módulo." },
@@ -78,7 +99,7 @@ function TopbarBrand() {
   return (
     <div className="topbar-brand">
       <img className="brand-logo" src={logo} alt="Rede D'Or São Luiz" />
-      <span className="brand-title">Cockpit GPN</span>
+      <span className="brand-title">Gestão de Processos de Negócio</span>
     </div>
   );
 }
@@ -121,12 +142,14 @@ function App() {
   const [projects, setProjects] = useStateA([]);
   const [loading, setLoading]   = useStateA(true);
   const [selectedId, setSelectedId] = useStateA(null);
-  const [filters, setFilters]   = useStateA({ q: "", classification: "", area: "", eficiencia: "", status: "" });
+  const [novaAtividade, setNovaAtividade] = useStateA(false);
+  const [filters, setFilters]   = useStateA({ q: "", classification: "", area: [], eficiencia: "", status: [] });
 
   // Conexão com banco
   const [connected, setConnected] = useStateA(false);
-  const [dbOpen, setDbOpen]       = useStateA(false);
   const [banner, setBanner]       = useStateA(null);
+  const [areasRev, setAreasRev]   = useStateA(0);   // muda quando as áreas são salvas
+
 
   // Modais
   const [editingProject, setEditingProject] = useStateA(null);
@@ -205,6 +228,11 @@ function App() {
       if (res && res.ok === false && res.error) {
         setBanner("Não foi possível conectar ao banco: " + res.error + " — usando modo local por enquanto.");
       }
+      // Lista de áreas e duplas salva pelo usuário, se existir.
+      try {
+        const doc = await BoardStore.loadDoc("board-areas", null);
+        if (doc && Array.isArray(doc.areas) && doc.areas.length) aplicarAreas(doc.areas);
+      } catch (e) { console.warn("Áreas salvas não puderam ser lidas", e); }
       try { await refresh(); }
       catch (e) { console.error(e); setBanner("Erro ao carregar dados: " + (e.message || e)); }
       setLoading(false);
@@ -258,7 +286,7 @@ function App() {
       setSelectedId(projects.find(p => p.id !== id)?.id);
     }, 0);
   };
-  const handleSaveProject = (draft) => {
+  const handleSaveProject = (draft, opts) => {
     const existing = projects.find(p => p.id === draft.id);
     if (existing) {
       // Detecta alterações relevantes
@@ -279,14 +307,15 @@ function App() {
     } else {
       addProject(draft);
     }
-    setEditingProject(null);
+    if (!(opts && opts.manter)) setEditingProject(null);
   };
 
   // -------- Activity CRUD --------
-  const handleSaveActivity = (activity) => {
+  const handleSaveActivity = (bruta) => {
     if (!selected) return;
     const acts = selected.activities || [];
-    const exists = acts.find(a => a.id === activity.id);
+    const exists = acts.find(a => a.id === bruta.id);
+    const activity = carimbarAtividade(exists, bruta);
     let updated, entry;
     if (exists) {
       updated = { ...selected, activities: acts.map(a => a.id === activity.id ? activity : a) };
@@ -297,6 +326,26 @@ function App() {
     }
     updateProject(updated, entry);
     setEditingActivity(null);
+  };
+
+  // Cadastro avulso: a atividade pode ir para qualquer projeto,
+  // não só para o que está aberto no painel.
+  const salvarAtividadeEm = (projetoId, bruta) => {
+    const alvo = projects.find(p => p.id === projetoId);
+    if (!alvo) return;
+    const acts = alvo.activities || [];
+    const anterior = acts.find(a => a.id === bruta.id);
+    const existe = !!anterior;
+    const activity = carimbarAtividade(anterior, bruta);
+    const updated = existe
+      ? { ...alvo, activities: acts.map(a => a.id === activity.id ? activity : a) }
+      : { ...alvo, activities: [...acts, activity] };
+    updateProject(updated, {
+      kind: existe ? "edit" : "create",
+      text: existe
+        ? `Atividade "${activity.name}" atualizada`
+        : `${activity.type === "milestone" ? "Marco" : "Atividade"} "${activity.name}" criado`,
+    });
   };
 
   const handleDeleteActivity = (id) => {
@@ -340,17 +389,6 @@ function App() {
   const handleExportPDF = () => exportOnePageReport(selected);
   const handleGenerateReport = () => setReportOpen(true);
 
-  // -------- Conexão com banco --------
-  const handleConnect = async (cfg) => {
-    BoardStore.setConfig(cfg);
-    BoardStore.clearLocalProjects();   // não guardamos nada no navegador: tudo vive no banco
-    location.reload();   // recarrega já no modo conectado, com realtime limpo
-  };
-  const handleDisconnect = async () => {
-    BoardStore.clearConfig();
-    location.reload();
-  };
-
   // -------- Topbar (comum a todas as telas) --------
   const identidade = (window.BoardStore && BoardStore.getIdentity()) || "";
   const iniciais = identidade ? initials(identidade) : "?";
@@ -359,8 +397,8 @@ function App() {
     <header className="erp-top">
       <TopbarBrand />
       <div className="erp-top-spacer" />
-      <ConnBadge connected={connected} onClick={() => setDbOpen(true)} />
-      <button className="erp-user" onClick={() => setDbOpen(true)}
+      <ConnBadge connected={connected} onClick={() => navegar("banco")} />
+      <button className="erp-user" onClick={() => navegar("banco")}
               title="Identificação e conexão com o banco">
         <span className="erp-user-avatar" aria-hidden="true">{iniciais}</span>
         {identidade || "Identificar-se"}
@@ -393,23 +431,14 @@ function App() {
             <button onClick={() => setBanner(null)}><I.close size={14} /></button>
           </div>
         )}
-        <div className="gate">
-          <div className="gate-card">
-            <div className="gate-icon"><I.database size={26} /></div>
-            <h2>Conecte-se ao banco da equipe</h2>
-            <p>O sistema só fica disponível quando você está conectado ao banco
-               compartilhado. Assim, todos veem e editam exatamente os mesmos dados,
-               em tempo real.</p>
-            <div className="gate-actions">
-              <button className="btn primary" onClick={() => setDbOpen(true)}>
-                <I.database size={15} /> Conectar ao banco
-              </button>
-            </div>
+        <div className="erp-content">
+          <div className="erp-page-head">
+            <div><h1>Conecte-se ao banco da equipe</h1></div>
           </div>
+          <main className="workspace" style={{maxWidth:900}}>
+            <ConexaoPage />
+          </main>
         </div>
-        {dbOpen && (
-          <DbModal onClose={() => setDbOpen(false)} onConnect={handleConnect} onDisconnect={handleDisconnect} />
-        )}
       </div>
     );
   }
@@ -434,6 +463,12 @@ function App() {
         <I.plus size={13} /> Novo projeto
       </button>
     </>
+  ) : modulo === "alocacao" ? (
+    <button className="btn primary" onClick={() => setNovaAtividade(true)}
+            disabled={!projects.length}
+            title="Cadastrar uma atividade em qualquer projeto">
+      <I.plus size={13} /> Nova atividade
+    </button>
   ) : null;
 
   return (
@@ -445,8 +480,9 @@ function App() {
 
         <div className="erp-content">
           <div className="erp-page-head">
-            <div>
+            <div className="erp-page-titulo">
               <h1>{mod.titulo}</h1>
+              {mod.ajuda && <AjudaBolha titulo={mod.titulo} {...mod.ajuda} />}
             </div>
             {acoesDoModulo && <div className="erp-page-head-actions">{acoesDoModulo}</div>}
           </div>
@@ -459,12 +495,15 @@ function App() {
             </div>
           )}
 
-          <main className="workspace">
+          <main className="workspace" key={"areas-" + areasRev}>
             {modulo === "viabilidade" && <CalculadoraPage />}
 
             {modulo === "alocacao" && (
               <AlocacaoPage
+                key={"aloc-" + areasRev}
                 projects={projects}
+                onAreasChange={() => setAreasRev(r => r + 1)}
+                onNovaAtividade={() => setNovaAtividade(true)}
                 onEditActivity={(activity) => {
                   setSelectedId(activity.projetoId || selected?.id);
                   setEditingActivity({ activity });
@@ -499,7 +538,16 @@ function App() {
               />
             )}
 
+            {modulo === "banco" && <ConexaoPage noGate />}
+
             {modulo === "admin" && <AdminPage />}
+
+            {modulo === "dashboard" && (
+              <DashboardPage
+                projects={projects}
+                onAbrirProjeto={(p) => { setSelectedId(p.id); navegar("portfolio"); }}
+              />
+            )}
 
             {modulo === "portfolio" && (
               <>
@@ -508,6 +556,8 @@ function App() {
                   selectedId={selected?.id}
                   onSelect={setSelectedId}
                   onOpen={(p) => { setSelectedId(p.id); setEditingProject(p); }}
+                  onProgresso={(p, v) => updateProject({ ...p, progress: v },
+                    { kind: "edit", text: `avanço: ${v}%` })}
                   filters={filters}
                   setFilters={setFilters}
                 />
@@ -545,6 +595,15 @@ function App() {
         />
       )}
 
+      {novaAtividade && (
+        <AtividadeCadastro
+          projects={projects}
+          projetoIdInicial={selected?.id}
+          onSalvar={salvarAtividadeEm}
+          onClose={() => setNovaAtividade(false)}
+        />
+      )}
+
       {editingActivity && selected && (
         <ActivityEditor
           project={selected}
@@ -571,10 +630,6 @@ function App() {
           onClose={() => setReportOpen(false)}
           onGenerate={generateProjectReport}
         />
-      )}
-
-      {dbOpen && (
-        <DbModal onClose={() => setDbOpen(false)} onConnect={handleConnect} onDisconnect={handleDisconnect} />
       )}
 
       {/* ----- Drawer ----- */}

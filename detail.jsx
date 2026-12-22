@@ -182,7 +182,9 @@ function DetailHeader({ project, onEdit, onUpdate, onOpenDrawer, onExportPDF }) 
         <div className="detail-progress">
           <div className="kpi-label">Avanço geral</div>
           <div className="num-big">{overall}<small>%</small></div>
-          <ProgressBar value={overall} status={status} height={8} />
+          <BarraAvanco valor={overall} altura={9}
+                       rotulo="Avanço do projeto"
+                       onChange={(v) => onUpdate({ ...project, progress: v })} />
         </div>
         <div className="mini-stat">
           <div className="lbl">Atividades</div>
@@ -425,7 +427,6 @@ function ActivitiesAndGantt({ project, onUpdate, onAddActivity, onEditActivity, 
   const deleteAct = (id) => {
     const target = acts.find(a => a.id === id);
     if (!target) return;
-    if (!confirm(`Excluir "${target.name}"?`)) return;
     onUpdate({
       ...project,
       activities: acts.filter(a => a.id !== id),
@@ -545,9 +546,11 @@ function ActivitiesAndGantt({ project, onUpdate, onAddActivity, onEditActivity, 
                         <button className="iconbtn" title="Editar atividade" onClick={() => onEditActivity(a)}>
                           <I.edit size={14} />
                         </button>
-                        <button className="iconbtn danger" title="Excluir atividade" onClick={() => deleteAct(a.id)}>
+                        <BotaoSegurar className="iconbtn danger" onConfirm={() => deleteAct(a.id)}
+                                      title="Segure para excluir a atividade"
+                                      ariaLabel={"Segure para excluir " + a.name}>
                           <I.trash size={14} />
-                        </button>
+                        </BotaoSegurar>
                       </div>
                     </td>
                   </tr>
@@ -663,7 +666,6 @@ function ProjectTaskList({ project, onUpdate }) {
 
   const removeTask = (id) => {
     const t = tasks.find(x => x.id === id);
-    if (t && (t.name || t.code) && !confirm(`Excluir o chamado "${t.name || t.code}"?`)) return;
     onUpdate({ ...project, tasks: tasks.filter(x => x.id !== id) });
   };
 
@@ -726,10 +728,10 @@ function ProjectTaskList({ project, onUpdate }) {
                             onClick={() => update(t.id, { done: !t.done })}>
                       {t.done ? "✅" : ""}
                     </button>
-                    <button className="iconbtn danger" title="Excluir chamado"
-                            onClick={() => removeTask(t.id)}>
+                    <BotaoSegurar className="iconbtn danger" title="Segure para excluir o chamado"
+                            onConfirm={() => removeTask(t.id)}>
                       <I.trash size={14} />
-                    </button>
+                    </BotaoSegurar>
                   </div>
                 </td>
               </tr>
@@ -875,11 +877,11 @@ function GUTMatrix({ project, onUpdate }) {
                     <span className={"gut-score gut-" + band.key}>{r.score}<em>{band.label}</em></span>
                   </td>
                   <td style={{ textAlign: "center" }}>
-                    <button className={"iconbtn" + (r.src === "gut" ? " danger" : "")}
-                            title={r.src === "gut" ? "Excluir item" : "Remover da matriz (mantém no Gantt)"}
-                            onClick={() => removeRow(r)}>
+                    <BotaoSegurar className={"iconbtn" + (r.src === "gut" ? " danger" : "")}
+                            title={r.src === "gut" ? "Segure para excluir o item" : "Segure para remover da matriz"}
+                            onConfirm={() => removeRow(r)}>
                       {r.src === "gut" ? <I.trash size={14} /> : <I.close size={14} />}
-                    </button>
+                    </BotaoSegurar>
                   </td>
                 </tr>
               );
@@ -1120,9 +1122,11 @@ function Documents({ project, onUpdate }) {
                 )}
                 <div className="meta url-meta" title={doc.url}>{doc.url ? niceUrl(doc.url) : "—"}</div>
                 <div className="meta">{fmtDate(doc.addedAt || doc.uploadedAt)}</div>
-                <button className="del" title="Remover link" onClick={() => removeDoc(doc.id)}>
+                <BotaoSegurar className="del" onConfirm={() => removeDoc(doc.id)}
+                              title="Segure para remover o link"
+                              ariaLabel={"Segure para remover " + doc.name}>
                   <I.trash size={14} />
-                </button>
+                </BotaoSegurar>
               </div>
             );
           })}

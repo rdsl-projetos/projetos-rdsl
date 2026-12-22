@@ -61,10 +61,12 @@
   --neutral-soft:  #e5e9f0;
 
   /* ---- Times (Alocação de pessoal) ---- */
-  --time-projetos:      #003DA5;
-  --time-projetos-soft: #e4f1fb;
-  --time-projetos-txt:  #00306f;
+  --time-projetos:       #C026D3;  /* magenta: longe do azul do board, do vermelho de erro e do pêssego de feriado */
+  --time-projetos-forte: #C026D3;
+  --time-projetos-soft:  #fbe4fd;
+  --time-projetos-txt:   #6b0e75;
   --time-dados:         #009681;
+  --time-dados-forte:   #00705F;
   --time-dados-soft:    #d9f1eb;
   --time-dados-txt:     #00584c;
 }

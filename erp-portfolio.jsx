@@ -6,7 +6,7 @@
 
 const { useState: useStatePF, useMemo: useMemoPF } = React;
 
-function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFilters }) {
+function PortfolioGrid({ projects, selectedId, onSelect, onOpen, onProgresso, filters, setFilters }) {
   // Guarda o que está ABERTO. Começa vazio: todas as áreas fechadas.
   const [abertos, setAbertos] = useStatePF({});   // { area: true }
 
@@ -25,9 +25,9 @@ function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFil
   const filtrados = useMemoPF(() => {
     const q = filters.q.trim().toLowerCase();
     return enriquecidos.filter(({ projeto: p, status }) => {
-      if (filters.area && p.area !== filters.area) return false;
+      if (filters.area.length && !filters.area.includes(p.area)) return false;
       if (filters.classification && p.classification !== filters.classification) return false;
-      if (filters.status && status !== filters.status) return false;
+      if (filters.status.length && !filters.status.includes(status)) return false;
       if (filters.eficiencia && !p.eficiencia) return false;
       if (q) {
         const alvo = `${p.name} ${p.area || ""} ${p.focal || ""} ${p.projectLead || ""} ${p.dataLead || ""} ${p.description || ""}`;
@@ -59,8 +59,9 @@ function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFil
       });
   }, [filtrados]);
 
-  const temFiltro = !!(filters.q || filters.area || filters.classification || filters.status || filters.eficiencia);
-  const limpar = () => setFilters({ q: "", classification: "", area: "", eficiencia: "", status: "" });
+  const temFiltro = !!(filters.q || filters.area.length || filters.classification ||
+                       filters.status.length || filters.eficiencia);
+  const limpar = () => setFilters({ q: "", classification: "", area: [], eficiencia: "", status: [] });
 
   const todosAbertos = grupos.length > 0 && grupos.every(g => abertos[g.area]);
   const alternarTodos = () => {
@@ -76,18 +77,14 @@ function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFil
           <input type="text" value={filters.q} onChange={set("q")} style={{width:"100%"}}
                  aria-label="Buscar projeto" placeholder="Buscar projeto, área, responsável…" />
         </div>
-        <div className="erp-field">
-          <select aria-label="Área" value={filters.area} onChange={set("area")}>
-            <option value="">Todas as áreas</option>
-            {opcoes.areas.map(a => <option key={a} value={a}>{a}</option>)}
-          </select>
-        </div>
-        <div className="erp-field">
-          <select aria-label="Status" value={filters.status} onChange={set("status")}>
-            <option value="">Todos os status</option>
-            {(window.STATUS || []).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </div>
+        <MultiSelecao rotulo="Áreas" tudo="Todas as áreas" plural="áreas"
+                      opcoes={opcoes.areas.map(a => ({ id: a, label: a }))}
+                      valor={filters.area}
+                      onChange={(v) => setFilters(f => ({ ...f, area: v }))} />
+        <MultiSelecao rotulo="Status" tudo="Todos os status" plural="status" larguraMin={150}
+                      opcoes={(window.STATUS || []).map(s => ({ id: s.id, label: s.label }))}
+                      valor={filters.status}
+                      onChange={(v) => setFilters(f => ({ ...f, status: v }))} />
         <label className="erp-perm" style={{height:32}}>
           <input type="checkbox" checked={!!filters.eficiencia}
                  onChange={(e) => setFilters(f => ({ ...f, eficiencia: e.target.checked }))} />
@@ -125,11 +122,13 @@ function PortfolioGrid({ projects, selectedId, onSelect, onOpen, filters, setFil
                           {p.name}
                           {p.eficiencia && <span className="pf-efic">Eficiência</span>}
                         </span>
-                        <span className="pf-linha-bar">
-                          <ProgressBar value={avanco} status={status} height={5} />
-                        </span>
-                        <span className="pf-linha-pct">{avanco}%</span>
                       </button>
+                      <div className="pf-linha-bar">
+                        <BarraAvanco valor={avanco} altura={6}
+                                     rotulo={"Avanço de " + p.name}
+                                     onChange={(v) => onProgresso(p, v)} />
+                      </div>
+                      <span className="pf-linha-pct">{avanco}%</span>
                       <button type="button" className="btn pf-abrir"
                               onClick={() => onOpen(p)}
                               aria-label={"Abrir " + p.name}>

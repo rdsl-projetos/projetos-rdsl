@@ -271,9 +271,11 @@ function DocumentosPage({ projects, selectedId, onSelect, onUpdateProject }) {
                   <td>{fmtDate(d.addedAt || d.uploadedAt) || "—"}</td>
                   <td style={{textAlign:"right"}}>
                     {d.origemLista === "area" && (
-                      <button className="btn" onClick={() => removerDaArea(d.id)} aria-label={"Remover " + d.name}>
+                      <BotaoSegurar className="btn" onConfirm={() => removerDaArea(d.id)}
+                                    title="Segure para remover"
+                                    ariaLabel={"Segure para remover " + d.name}>
                         <I.trash size={13} />
-                      </button>
+                      </BotaoSegurar>
                     )}
                   </td>
                 </tr>
